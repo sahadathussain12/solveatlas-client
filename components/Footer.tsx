@@ -19,6 +19,8 @@ export default function Footer() {
           <Link href="/categories">{t.footer.categories}</Link>
           <Link href="/explore">{t.footer.explore}</Link>
           <Link href="/login">{t.footer.login}</Link>
+          <Link href="/terms">{t.footer.terms}</Link>
+          <Link href="/privacy">{t.footer.privacy}</Link>
         </div>
       </div>
       <p className="text-center text-slate-500 pb-6 text-sm">{t.footer.builtBy}</p>

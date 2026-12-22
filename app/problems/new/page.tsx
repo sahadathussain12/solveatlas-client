@@ -1,14 +1,20 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { Spinner } from "@/components/Loading";
 import { createProblem } from "@/lib/api";
-
-const CATEGORIES = ["Technology", "Software", "Internet", "Education", "Home", "Business", "Daily Life", "Travel"];
+import { categories } from "@/lib/data";
+import { useLanguage } from "@/lib/i18n";
+import { useSession } from "@/lib/auth-client";
 
 export default function NewProblem() {
   const router = useRouter();
+  const { t } = useLanguage();
+  const page = t.shareProblemPage;
+  const { data: session, isPending } = useSession();
+  const loggedOut = !isPending && !session?.user;
   const [form, setForm] = useState({ title: "", description: "", category: "Technology", country: "", attemptedSolutions: "", tags: "" });
   const [loading, setLoading] = useState(false);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
@@ -16,14 +22,18 @@ export default function NewProblem() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (loggedOut) {
+      toast.error(page.loggedOutTitle);
+      return;
+    }
     setLoading(true);
     try {
       await createProblem({
         title: form.title, description: form.description, category: form.category,
         country: form.country, attemptedSolutions: form.attemptedSolutions,
-        tags: form.tags.split(",").map((t) => t.trim()).filter(Boolean),
+        tags: form.tags.split(",").map((tag) => tag.trim()).filter(Boolean),
       });
-      toast.success("Problem posted. The community can help now!");
+      toast.success(page.success);
       router.push("/explore");
     } catch (err) {
       toast.error((err as Error).message);
@@ -34,21 +44,45 @@ export default function NewProblem() {
 
   return (
     <section className="max-w-3xl mx-auto px-4 py-12">
-      <h1 className="text-4xl font-extrabold">Share a Problem</h1>
-      <p className="text-slate-600 mt-2">Explain clearly. What did you already try?</p>
-      <form className="card p-6 md:p-8 space-y-4 mt-8" onSubmit={submit}>
-        <input className="input" placeholder="Problem title (at least 10 characters)" required minLength={10} value={form.title} onChange={set("title")} />
-        <textarea className="input" rows={5} placeholder="Describe your problem in detail (at least 20 characters)" required minLength={20} value={form.description} onChange={set("description")} />
-        <div className="grid md:grid-cols-2 gap-4">
-          <select className="input" value={form.category} onChange={set("category")}>
-            {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-          </select>
-          <input className="input" placeholder="Country" value={form.country} onChange={set("country")} />
+      <h1 className="text-4xl font-extrabold">{page.title}</h1>
+      <p className="text-slate-600 mt-2">{page.subtitle}</p>
+
+      {isPending && (
+        <p className="text-slate-500 text-sm mt-6 flex items-center gap-2">
+          <Spinner /> {page.checkingLogin}
+        </p>
+      )}
+
+      {loggedOut && (
+        <div className="card p-6 mt-8 border-teal-200 bg-teal-50" role="alert">
+          <p className="font-bold text-lg">{page.loggedOutTitle}</p>
+          <p className="text-slate-600 text-sm mt-1">{page.loggedOutText}</p>
+          <div className="flex flex-wrap gap-3 mt-4">
+            <Link href="/login" className="btn !py-2">{page.loginBtn}</Link>
+            <Link href="/register" className="btn2 !py-2">{page.registerBtn}</Link>
+          </div>
         </div>
-        <textarea className="input" rows={3} placeholder="What have you already tried?" value={form.attemptedSolutions} onChange={set("attemptedSolutions")} />
-        <input className="input" placeholder="Tags, comma separated" value={form.tags} onChange={set("tags")} />
-        <button className="btn w-full" disabled={loading} aria-busy={loading}>{loading && <Spinner />}{loading ? "Posting…" : "Post Problem"}</button>
-        <p className="text-xs text-slate-400 text-center">Login is required to post a problem.</p>
+      )}
+
+      <form className="card p-6 md:p-8 space-y-4 mt-8" onSubmit={submit}>
+        <fieldset disabled={loggedOut || isPending} className="space-y-4 disabled:opacity-60">
+          <input className="input" placeholder={page.titlePlaceholder} required minLength={10} value={form.title} onChange={set("title")} />
+          <textarea className="input" rows={5} placeholder={page.descriptionPlaceholder} required minLength={20} value={form.description} onChange={set("description")} />
+          <div className="grid md:grid-cols-2 gap-4">
+            <select className="input" value={form.category} onChange={set("category")} aria-label={t.categoriesPage.title}>
+              {categories.map((c, i) => (
+                <option key={c.name} value={c.name}>{t.categoriesList[i].name}</option>
+              ))}
+            </select>
+            <input className="input" placeholder={page.countryPlaceholder} value={form.country} onChange={set("country")} />
+          </div>
+          <textarea className="input" rows={3} placeholder={page.triedPlaceholder} value={form.attemptedSolutions} onChange={set("attemptedSolutions")} />
+          <input className="input" placeholder={page.tagsPlaceholder} value={form.tags} onChange={set("tags")} />
+          <button className="btn w-full" disabled={loading || loggedOut || isPending} aria-busy={loading}>
+            {loading && <Spinner />}{loading ? page.posting : page.postBtn}
+          </button>
+        </fieldset>
+        <p className="text-xs text-slate-400 text-center">{page.loginRequired}</p>
       </form>
     </section>
   );

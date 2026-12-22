@@ -1,12 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { categories, exampleProblems } from "@/lib/data";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { exampleProblems } from "@/lib/data";
+import CategoryGrid from "@/components/CategoryGrid";
 import { useLanguage } from "@/lib/i18n";
 import ProblemCard from "@/components/ProblemCard";
 
 export default function Home() {
   const { t } = useLanguage();
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+
+  function onSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const q = query.trim();
+    router.push(q ? `/explore?q=${encodeURIComponent(q)}` : "/explore");
+  }
 
   return (
     <>
@@ -23,24 +34,22 @@ export default function Home() {
           <Link className="btn" href="/explore">{t.hero.exploreBtn}</Link>
           <Link className="btn2" href="/problems/new">{t.hero.shareBtn}</Link>
         </div>
-        <div className="max-w-xl mx-auto mt-8 sm:mt-10 flex flex-col sm:flex-row gap-2">
-          <input className="input min-w-0" placeholder={t.hero.searchPlaceholder} />
-          <Link href="/explore" className="btn whitespace-nowrap text-center">{t.hero.searchBtn}</Link>
-        </div>
+        <form onSubmit={onSearch} className="max-w-xl mx-auto mt-8 sm:mt-10 flex flex-col sm:flex-row gap-2">
+          <input
+            className="input min-w-0"
+            placeholder={t.hero.searchPlaceholder}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label={t.hero.searchBtn}
+          />
+          <button type="submit" className="btn whitespace-nowrap text-center">{t.hero.searchBtn}</button>
+        </form>
       </section>
 
       {/* Popular categories (translated names, icons from data.ts) */}
       <section className="max-w-7xl mx-auto px-4 py-8">
         <h2 className="text-3xl font-bold">{t.sections.popularCategories}</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-          {categories.map((c, i) => (
-            <Link key={c.name} href="/categories" className="card p-5 hover:border-teal-400">
-              <div className="text-3xl">{c.icon}</div>
-              <h3 className="font-bold mt-2">{t.categoriesList[i].name}</h3>
-              <p className="text-slate-600 text-sm">{t.categoriesList[i].desc}</p>
-            </Link>
-          ))}
-        </div>
+        <CategoryGrid />
       </section>
 
       {/* Trending problems (example cards) */}

@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import ProblemCard from "@/components/ProblemCard";
 import EmptyState from "@/components/EmptyState";
 import { ListSkeleton } from "@/components/Loading";
@@ -9,14 +10,23 @@ import type { Problem } from "@/lib/types";
 
 // Explore feed: search + category filter + simple sorting.
 // Real problems come from the API; until then example cards are labelled.
-export default function Explore() {
+function ExploreInner() {
   const [real, setReal] = useState<Problem[]>([]);
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
+  const params = useSearchParams();
+  const [search, setSearch] = useState(params.get("q") || "");
+  const [category, setCategory] = useState(() => {
+    const c = params.get("category") || "All";
+    return categories.some((x) => x.name === c) ? c : "All";
+  });
   const [sort, setSort] = useState("latest");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => { getProblems().then(setReal).finally(() => setLoading(false)); }, []);
+  useEffect(() => {
+    setSearch(params.get("q") || "");
+    const c = params.get("category") || "All";
+    setCategory(categories.some((x) => x.name === c) ? c : "All");
+  }, [params]);
   const source = real.length ? real : exampleProblems;
 
   const list = useMemo(() => {
@@ -61,5 +71,13 @@ export default function Explore() {
         <div className="mt-6"><EmptyState title="No problems found" text="Try another search word or category." /></div>
       )}
     </section>
+  );
+}
+
+export default function Explore() {
+  return (
+    <Suspense fallback={<section className="max-w-7xl mx-auto px-4 py-12"><ListSkeleton /></section>}>
+      <ExploreInner />
+    </Suspense>
   );
 }

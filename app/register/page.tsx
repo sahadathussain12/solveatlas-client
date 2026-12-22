@@ -55,7 +55,13 @@ export default function Page() {
         <SubmitButton loading={loading}>{loading ? t.auth.creating : t.auth.registerBtn}</SubmitButton>
         <GoogleButton onClick={onGoogle} />
       </form>
-      <p className="mt-5 text-center text-xs leading-relaxed text-slate-500">{t.auth.terms}</p>
+      <p className="mt-5 text-center text-xs leading-relaxed text-slate-500">
+        {t.auth.termsBefore}
+        <Link href="/terms" className="font-semibold text-teal-600 hover:text-teal-500 underline">{t.auth.termsLink}</Link>
+        {t.auth.termsMiddle}
+        <Link href="/privacy" className="font-semibold text-teal-600 hover:text-teal-500 underline">{t.auth.privacyLink}</Link>
+        {t.auth.termsAfter}
+      </p>
       <p className="mt-3 text-center text-sm text-slate-600">
         {t.auth.haveAccount}{" "}
         <Link href="/login" className="font-bold text-teal-600 hover:text-teal-500">{t.auth.loginLink}</Link>
