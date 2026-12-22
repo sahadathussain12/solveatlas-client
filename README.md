@@ -29,3 +29,10 @@ Copy `.env.example` to `.env.local` and set your own values. Never commit `.env.
 Backend repo: https://github.com/sahadathussain12/solveatlas-server
 
 Built by Sahadat Hussain — https://protfulliyo.vercel.app
+
+## Deploy on Vercel (after the server)
+1. Vercel > Add New > Project > import `solveatlas-client`. Framework: Next.js (auto-detected). Root directory: `./`.
+2. Settings > Environment Variables — set both to the deployed server URL (no trailing slash):
+   `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_BETTER_AUTH_URL`.
+3. Deploy. Then go back to the server project: set `CLIENT_URL` to this client URL and redeploy the server.
+4. Google Cloud: add this client URL as a JavaScript origin.
