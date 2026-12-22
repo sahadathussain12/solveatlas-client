@@ -24,8 +24,12 @@ body {
   font-weight: 700;
   border-radius: 12px;
   padding: 12px 22px;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
+.btn:disabled, .btn2:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn:hover {
   background: #14b8a6;
 }
@@ -36,7 +40,10 @@ body {
   color: #0f766e;
   border-radius: 12px;
   padding: 12px 22px;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   font-weight: 600;
 }
 .btn2:hover {

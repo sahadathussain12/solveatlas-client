@@ -7,6 +7,7 @@ import { useState, type ReactNode } from "react";
 import { FiEye, FiEyeOff, FiLock, FiMail, FiUser } from "react-icons/fi";
 import { FcGoogle } from "react-icons/fc";
 import { useLanguage } from "@/lib/i18n";
+import { Spinner } from "@/components/Loading";
 
 const fieldClass =
   "w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-11 text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:outline-none focus:ring-4 focus:ring-teal-100";
@@ -62,8 +63,9 @@ export function ErrorBox({ message }: { message: string }) {
 
 export function SubmitButton({ loading, children }: { loading: boolean; children: ReactNode }) {
   return (
-    <button disabled={loading}
-      className="w-full rounded-xl bg-teal-600 py-3.5 font-bold text-white shadow-lg shadow-teal-600/20 transition hover:bg-teal-500 disabled:cursor-not-allowed disabled:opacity-60">
+    <button disabled={loading} aria-busy={loading}
+      className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 py-3.5 font-bold text-white shadow-lg shadow-teal-600/20 transition hover:bg-teal-500 disabled:cursor-not-allowed disabled:opacity-60">
+      {loading && <Spinner />}
       {children}
     </button>
   );
@@ -71,14 +73,16 @@ export function SubmitButton({ loading, children }: { loading: boolean; children
 
 export function GoogleButton({ onClick }: { onClick: () => void }) {
   const { t } = useLanguage();
+  const [busy, setBusy] = useState(false);
   return (
     <>
       <div className="flex items-center gap-3 text-xs font-bold tracking-widest text-slate-400">
         <span className="h-px flex-1 bg-slate-200" /> {t.auth.or} <span className="h-px flex-1 bg-slate-200" />
       </div>
-      <button type="button" onClick={onClick}
-        className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white py-3.5 font-semibold text-slate-700 transition hover:border-teal-400 hover:bg-teal-50">
-        <FcGoogle className="text-xl" /> {t.auth.google}
+      <button type="button" disabled={busy} aria-busy={busy}
+        onClick={() => { setBusy(true); onClick(); }}
+        className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white py-3.5 font-semibold text-slate-700 transition hover:border-teal-400 hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-60">
+        {busy ? <Spinner /> : <FcGoogle className="text-xl" />} {t.auth.google}
       </button>
     </>
   );

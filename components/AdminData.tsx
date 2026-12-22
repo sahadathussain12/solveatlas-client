@@ -29,7 +29,11 @@ export function useAdminData<T>(load: () => Promise<T>) {
 export function AdminState({ loading, error, empty, emptyText, children }: {
   loading: boolean; error: string; empty?: boolean; emptyText?: string; children: ReactNode;
 }) {
-  if (loading) return <div className="card p-8 text-center text-slate-500 animate-pulse">Loading real data…</div>;
+  if (loading) return (
+    <div className="card space-y-3 p-5" role="status" aria-label="Loading">
+      {[0, 1, 2, 3].map((i) => <div key={i} className="h-6 animate-pulse rounded-lg bg-slate-200" />)}
+    </div>
+  );
   if (error)
     return (
       <div className="card p-8 text-center">

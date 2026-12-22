@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
+import { Spinner } from "@/components/Loading";
 import { createProblem } from "@/lib/api";
 
 const CATEGORIES = ["Technology", "Software", "Internet", "Education", "Home", "Business", "Daily Life", "Travel"];
@@ -46,7 +47,7 @@ export default function NewProblem() {
         </div>
         <textarea className="input" rows={3} placeholder="What have you already tried?" value={form.attemptedSolutions} onChange={set("attemptedSolutions")} />
         <input className="input" placeholder="Tags, comma separated" value={form.tags} onChange={set("tags")} />
-        <button className="btn w-full" disabled={loading}>{loading ? "Posting…" : "Post Problem"}</button>
+        <button className="btn w-full" disabled={loading} aria-busy={loading}>{loading && <Spinner />}{loading ? "Posting…" : "Post Problem"}</button>
         <p className="text-xs text-slate-400 text-center">Login is required to post a problem.</p>
       </form>
     </section>

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ProblemCard from "@/components/ProblemCard";
 import EmptyState from "@/components/EmptyState";
+import { ListSkeleton } from "@/components/Loading";
 import { categories, exampleProblems } from "@/lib/data";
 import { getProblems } from "@/lib/api";
 import type { Problem } from "@/lib/types";
@@ -13,8 +14,9 @@ export default function Explore() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("latest");
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => { getProblems().then(setReal); }, []);
+  useEffect(() => { getProblems().then(setReal).finally(() => setLoading(false)); }, []);
   const source = real.length ? real : exampleProblems;
 
   const list = useMemo(() => {
@@ -47,9 +49,11 @@ export default function Explore() {
         </select>
       </div>
 
-      {!real.length && <p className="text-slate-500 text-sm mt-4">Showing example cards until real problems are posted.</p>}
+      {!loading && !real.length && <p className="text-slate-500 text-sm mt-4">Showing example cards until real problems are posted.</p>}
 
-      {list.length ? (
+      {loading ? (
+        <div className="mt-6"><ListSkeleton /></div>
+      ) : list.length ? (
         <div className="grid md:grid-cols-3 gap-4 mt-6">
           {list.map((p, i) => <ProblemCard key={p._id || i} p={p} />)}
         </div>

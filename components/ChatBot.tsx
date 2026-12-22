@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { FiMessageCircle, FiSend, FiTrash2, FiX } from "react-icons/fi";
 import { useLanguage } from "@/lib/i18n";
 import { askAiChat } from "@/lib/api";
+import { Spinner } from "@/components/Loading";
 
 // Quick questions + welcome message come from lib/i18n.tsx (EN / বাংলা)
 
@@ -484,10 +485,12 @@ export default function ChatBot() {
             />
             <button
               type="submit"
+              disabled={typing}
+              aria-busy={typing}
               aria-label={t.chat.sendLabel}
-              className="shrink-0 rounded-xl bg-teal-600 px-3.5 text-white hover:bg-teal-500"
+              className="shrink-0 rounded-xl bg-teal-600 px-3.5 text-white hover:bg-teal-500 disabled:opacity-60"
             >
-              <FiSend size={18} />
+              {typing ? <Spinner className="h-[18px] w-[18px]" /> : <FiSend size={18} />}
             </button>
           </form>
         </div>
