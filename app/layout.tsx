@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -5,9 +6,30 @@ import ChatBot from "@/components/ChatBot";
 import { LanguageProvider } from "@/lib/i18n";
 import { Toaster } from "react-hot-toast";
 
-export const metadata = {
-  title: "SolveAtlas — Real Problems. Verified Solutions.",
-  description: "Share real problems, discover proven solutions.",
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://solveatlas-client.vercel.app";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "SolveAtlas — Real Problems. Verified Solutions.",
+    template: "%s — SolveAtlas",
+  },
+  description:
+    "Every problem deserves a solution. Share real problems, discover proven solutions, and confirm what actually worked.",
+  keywords: ["problems", "solutions", "community help", "verified solutions", "SolveAtlas"],
+  openGraph: {
+    type: "website",
+    siteName: "SolveAtlas",
+    title: "SolveAtlas — Real Problems. Verified Solutions.",
+    description: "Share real problems, discover proven solutions, and confirm what actually worked.",
+    url: siteUrl,
+  },
+  twitter: {
+    card: "summary",
+    title: "SolveAtlas — Real Problems. Verified Solutions.",
+    description: "Share real problems, discover proven solutions.",
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

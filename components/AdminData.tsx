@@ -27,8 +27,8 @@ export function useAdminData<T>(load: () => Promise<T>) {
   return { data, error, loading, reload: () => setReloadKey((k) => k + 1) };
 }
 
-export function AdminState({ loading, error, empty, emptyText, children }: {
-  loading: boolean; error: string; empty?: boolean; emptyText?: string; children: ReactNode;
+export function AdminState({ loading, error, empty, emptyText, onRetry, children }: {
+  loading: boolean; error: string; empty?: boolean; emptyText?: string; onRetry?: () => void; children: ReactNode;
 }) {
   const { t } = useLanguage();
   if (loading) return (
@@ -42,7 +42,10 @@ export function AdminState({ loading, error, empty, emptyText, children }: {
         <p className="text-4xl">🔐</p>
         <p className="font-bold mt-3">{error}</p>
         <p className="text-sm text-slate-500 mt-1">{t.admin.adminOnlyNote}</p>
-        <Link href="/login" className="btn inline-block mt-4">{t.admin.goToLogin}</Link>
+        <div className="flex flex-wrap justify-center gap-3 mt-4">
+          <Link href="/login" className="btn">{t.admin.goToLogin}</Link>
+          {onRetry && <button type="button" onClick={onRetry} className="btn2">{t.x.retry}</button>}
+        </div>
       </div>
     );
   if (empty) return <div className="card p-8 text-center text-slate-500">{emptyText || t.admin.nothingHere}</div>;

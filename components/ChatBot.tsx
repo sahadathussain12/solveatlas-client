@@ -10,6 +10,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FiMessageCircle, FiSend, FiTrash2, FiX } from "react-icons/fi";
+import Link from "next/link";
 import { useLanguage } from "@/lib/i18n";
 import { askAiChat } from "@/lib/api";
 import { Spinner } from "@/components/Loading";
@@ -346,7 +347,11 @@ function readyLabel(message: string): string {
 export default function ChatBot() {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
-  interface ChatMessage { from: "user" | "bot"; text: string; label?: string; suggestions?: string[]; }
+  interface ChatMessage {
+    from: "user" | "bot"; text: string; label?: string; suggestions?: string[];
+    similarProblems?: { _id: string; title: string; category?: string }[];
+    followUpQuestion?: string;
+  }
   const [messages, setMessages] = useState<ChatMessage[]>([]); // empty = show welcome from dictionary
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
@@ -367,8 +372,16 @@ export default function ChatBot() {
 
     try {
       // Server: real AI if AI_API_KEY is set there, ready answer otherwise.
-      const answer = await askAiChat(cleanText);
-      setMessages((old) => [...old, { from: "bot", text: answer.reply, label: answer.label, suggestions: answer.suggestions }]);
+      // Send recent history so follow-up questions keep context.
+      const history = messages.slice(-10).map((m) => ({
+        role: m.from === "user" ? "user" : "assistant",
+        content: m.text,
+      }));
+      const answer = await askAiChat(cleanText, history);
+      setMessages((old) => [...old, {
+        from: "bot", text: answer.reply, label: answer.label, suggestions: answer.suggestions,
+        similarProblems: answer.similarProblems, followUpQuestion: answer.followUpQuestion,
+      }]);
     } catch {
       // Server off: use the ready-made answers in this file.
       const ready = readyAnswer(cleanText);
@@ -435,6 +448,24 @@ export default function ChatBot() {
                   }
                 >
                   <span className="whitespace-pre-line">{msg.text}</span>
+                  {msg.followUpQuestion && (
+                    <span className="mt-2 block text-sm font-semibold text-teal-800">
+                      {msg.followUpQuestion}
+                    </span>
+                  )}
+                  {!!msg.similarProblems?.length && (
+                    <span className="mt-2 block">
+                      <span className="block text-[11px] font-bold text-slate-500">{t.x.similarProblems}</span>
+                      {msg.similarProblems.map((p) => (
+                        <Link
+                          key={p._id} href={`/problems/${p._id}`}
+                          className="mt-1 block rounded-lg border border-teal-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-teal-700 hover:bg-teal-50"
+                        >
+                          {p.title}{p.category ? ` · ${p.category}` : ""}
+                        </Link>
+                      ))}
+                    </span>
+                  )}
                   {msg.label && (
                     <span className="mt-1.5 block text-[11px] font-semibold text-teal-700">
                       {msg.label}

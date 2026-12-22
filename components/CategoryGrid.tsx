@@ -1,63 +1,57 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { categories, exampleProblems } from "@/lib/data";
-import { getProblems } from "@/lib/api";
+import { useCallback, useEffect, useState } from "react";
+import { categories as fallbackCategories } from "@/lib/data";
+import { getCategories } from "@/lib/api";
 import { useLanguage } from "@/lib/i18n";
-import type { Problem } from "@/lib/types";
+import type { Category } from "@/lib/types";
+import { ErrorState } from "@/components/EmptyState";
 
-// One shared category grid for Home + Categories, so names, links and
-// counts can never disagree between the two pages.
-// Counts are honest: real problems when the database has any, otherwise
-// the labelled example problems (never presented as real).
+// One shared category grid for Home + Categories.
+// Counts are REAL problem counts from GET /api/categories.
+// If the API list is empty, the default category names show with 0 —
+// never example counts. If the request fails, an error + retry shows.
 export default function CategoryGrid() {
   const { lang, t } = useLanguage();
-  const [real, setReal] = useState<Problem[] | null>(null);
+  const [cats, setCats] = useState<Category[] | null>(null);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    let alive = true;
-    getProblems().then((list) => {
-      if (alive) setReal(list);
-    });
-    return () => {
-      alive = false;
-    };
+  const load = useCallback(() => {
+    setError("");
+    getCategories()
+      .then((list) => setCats(list.length ? list : fallbackCategories.map((c) => ({ ...c, problemCount: 0 }))))
+      .catch((e: Error) => setError(e.message));
   }, []);
+  useEffect(load, [load]);
 
-  const hasReal = !!real?.length;
-  const source = hasReal ? real : exampleProblems;
-  const countFor = (name: string) => source.filter((p) => p.category === name).length;
+  if (error) return <div className="mt-6"><ErrorState message={error} onRetry={load} /></div>;
 
-  function countLabel(count: number) {
-    const shown = lang === "bn" ? count.toLocaleString("bn-BD") : String(count);
-    if (hasReal) {
-      return `${shown} ${count === 1 ? t.categoriesPage.realProblem : t.categoriesPage.realProblems}`;
-    }
-    return `${shown} ${count === 1 ? t.categoriesPage.exampleProblem : t.categoriesPage.exampleProblems}`;
-  }
+  const num = (n: number) => (lang === "bn" ? n.toLocaleString("bn-BD") : String(n));
 
   return (
-    <>
-      {real !== null && !hasReal && (
-        <p className="text-slate-500 text-sm mt-2">{t.categoriesPage.exampleNote}</p>
-      )}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-        {categories.map((c, i) => (
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+      {(cats || fallbackCategories).map((c) => {
+        const i = fallbackCategories.findIndex((x) => x.name === c.name);
+        const name = i >= 0 ? t.categoriesList[i].name : c.name;
+        const desc = i >= 0 && lang === "bn" ? t.categoriesList[i].desc : c.desc;
+        return (
           <Link
-            key={c.name}
+            key={c._id || c.name}
             href={`/explore?category=${encodeURIComponent(c.name)}`}
             className="card p-5 hover:border-teal-400"
           >
-            <div className="text-3xl">{c.icon}</div>
-            <h3 className="font-bold mt-2">{t.categoriesList[i].name}</h3>
-            <p className="text-slate-600 text-sm">{t.categoriesList[i].desc}</p>
+            <div className="text-3xl" aria-hidden>{c.icon || "🧩"}</div>
+            <h3 className="font-bold mt-2">{name}</h3>
+            <p className="text-slate-600 text-sm">{desc}</p>
             <p className="text-teal-700 text-sm font-semibold mt-2">
-              {real === null ? t.categoriesPage.loadingCounts : countLabel(countFor(c.name))}
+              {cats === null
+                ? t.categoriesPage.loadingCounts
+                : `${num(c.problemCount || 0)} ${(c.problemCount || 0) === 1 ? t.categoriesPage.realProblem : t.categoriesPage.realProblems}`}
             </p>
           </Link>
-        ))}
-      </div>
-    </>
+        );
+      })}
+    </div>
   );
 }

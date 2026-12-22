@@ -10,7 +10,7 @@ export default function Page() {
   const reports = data?.reports || [];
   return (
     <AdminShell title={t.admin.reports}>
-      <AdminState loading={loading} error={error} empty={!reports.length} emptyText={t.admin.reportsEmpty}>
+      <AdminState loading={loading} error={error} empty={!reports.length} emptyText={t.admin.reportsEmpty} onRetry={reload}>
         <div className="space-y-3">
           {reports.map((r) => (
             <div key={r._id} className="card p-5 flex flex-wrap items-start justify-between gap-3">
