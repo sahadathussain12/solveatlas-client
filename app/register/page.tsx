@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { signIn, signUp } from "@/lib/auth-client";
 import { useLanguage } from "@/lib/i18n";
 import AuthShell from "@/components/AuthShell";
+import toast from "react-hot-toast";
 import { ErrorBox, GoogleButton, PasswordField, SubmitButton, TextField } from "@/components/AuthFormParts";
 
 export default function Page() {
@@ -25,8 +26,10 @@ export default function Page() {
     setLoading(false);
     if (error) {
       setError(error.message || t.auth.registerFailed);
+      toast.error(error.message || t.auth.registerFailed);
       return;
     }
+    toast.success("Account created. Welcome to SolveAtlas!");
     router.push("/dashboard");
     router.refresh();
   }

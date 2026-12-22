@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { vote, saveSolution, reportContent, createComment } from "@/lib/api";
+import toast from "react-hot-toast";
 
 // Helpful vote, save, report and comment box for a problem page.
 export default function ProblemActions({ problemId }: { problemId: string }) {
@@ -8,8 +9,8 @@ export default function ProblemActions({ problemId }: { problemId: string }) {
   const [comment, setComment] = useState("");
 
   async function run(fn: () => Promise<unknown>, ok: string) {
-    try { await fn(); setMsg("✅ " + ok); }
-    catch (err) { setMsg("⚠️ " + (err as Error).message); }
+    try { await fn(); setMsg("✅ " + ok); toast.success(ok); }
+    catch (err) { setMsg("⚠️ " + (err as Error).message); toast.error((err as Error).message); }
   }
 
   return (

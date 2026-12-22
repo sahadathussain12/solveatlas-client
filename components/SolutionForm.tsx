@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { createSolution } from "@/lib/api";
+import toast from "react-hot-toast";
 
 // Submit a solution. If the API/login is not ready yet, the text stays
 // on screen with a clear message instead of pretending it was saved.
@@ -12,14 +13,16 @@ export default function SolutionForm({ problemId }: { problemId: string }) {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (form.description.trim().length < 10) return setMsg("Please write at least 10 characters.");
+    if (form.description.trim().length < 10) { toast.error("Please write at least 10 characters."); return setMsg("Please write at least 10 characters."); }
     try {
       await createSolution({ problemId, ...form });
       setMsg("✅ Solution posted. Thank you for helping!");
+      toast.success("Solution posted. Thank you for helping!");
       setForm({ description: "", steps: "", estimatedTime: "", estimatedCost: "" });
     } catch (err) {
       const error = err as Error;
       setMsg("⚠️ " + error.message);
+      toast.error(error.message);
     }
   }
 

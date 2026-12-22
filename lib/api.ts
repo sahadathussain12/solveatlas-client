@@ -64,3 +64,28 @@ export interface AiChatReply {
 // otherwise with labelled ready answers. The key never reaches the browser.
 export const askAiChat = (message: string) =>
   postJson<AiChatReply>("/api/ai/chat", { message });
+
+// ---- Admin (real data, admin role checked on the server) ----
+export interface AdminStats { users: number; problems: number; solutions: number; reports: number; pendingReports: number }
+export interface AdminUser { _id: string; name: string; email: string; image?: string; role: string; emailVerified?: boolean; createdAt?: string }
+export interface AdminReport { _id: string; targetType: string; targetId: string; reason: string; description?: string; status: string; createdAt?: string }
+
+async function adminFetch<T>(path: string, options?: RequestInit): Promise<T> {
+  const r = await fetch(`${API}${path}`, {
+    ...options, cache: "no-store", credentials: "include",
+    headers: { "Content-Type": "application/json", ...(options?.headers || {}) },
+  });
+  const body = (await r.json().catch(() => ({}))) as { message?: string };
+  if (!r.ok) throw new Error(body.message || (r.status === 401 ? "Please login first." : r.status === 403 ? "Admin only." : "Could not load admin data."));
+  return body as T;
+}
+export const getAdminStats = () => adminFetch<{ stats: AdminStats; recentUsers: AdminUser[]; recentProblems: Problem[] }>("/api/admin/stats");
+export const getAdminUsers = () => adminFetch<{ users: AdminUser[] }>("/api/admin/users");
+export const setUserRole = (id: string, role: string) =>
+  adminFetch(`/api/admin/users/${id}/role`, { method: "PATCH", body: JSON.stringify({ role }) });
+export const getAdminProblems = () => adminFetch<{ problems: Problem[] }>("/api/admin/problems");
+export const deleteAdminProblem = (id: string) => adminFetch(`/api/admin/problems/${id}`, { method: "DELETE" });
+export const getAdminSolutions = () => adminFetch<{ solutions: Solution[] }>("/api/admin/solutions");
+export const getAdminReports = () => adminFetch<{ reports: AdminReport[] }>("/api/admin/reports");
+export const setReportStatus = (id: string, status: "resolved" | "rejected") =>
+  adminFetch(`/api/admin/reports/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });

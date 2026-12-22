@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { signIn } from "@/lib/auth-client";
 import { useLanguage } from "@/lib/i18n";
 import AuthShell from "@/components/AuthShell";
+import toast from "react-hot-toast";
 import { ErrorBox, GoogleButton, PasswordField, SubmitButton, TextField } from "@/components/AuthFormParts";
 
 export default function Page() {
@@ -24,8 +25,10 @@ export default function Page() {
     setLoading(false);
     if (error) {
       setError(error.message || t.auth.loginFailed);
+      toast.error(error.message || t.auth.loginFailed);
       return;
     }
+    toast.success("Welcome back! Login successful.");
     router.push("/dashboard");
     router.refresh();
   }

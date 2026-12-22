@@ -1,0 +1,57 @@
+"use client";
+// Small helpers for admin pages: loading / error / empty states.
+// Real data only — if login or admin role is missing, the server
+// message is shown clearly instead of fake numbers.
+import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
+import toast from "react-hot-toast";
+
+export function useAdminData<T>(load: () => Promise<T>) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    load()
+      .then((d) => { if (alive) { setData(d); setError(""); } })
+      .catch((e: Error) => { if (alive) setError(e.message); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadKey]);
+
+  return { data, error, loading, reload: () => setReloadKey((k) => k + 1) };
+}
+
+export function AdminState({ loading, error, empty, emptyText, children }: {
+  loading: boolean; error: string; empty?: boolean; emptyText?: string; children: ReactNode;
+}) {
+  if (loading) return <div className="card p-8 text-center text-slate-500 animate-pulse">Loading real data…</div>;
+  if (error)
+    return (
+      <div className="card p-8 text-center">
+        <p className="text-4xl">🔐</p>
+        <p className="font-bold mt-3">{error}</p>
+        <p className="text-sm text-slate-500 mt-1">Admin data loads only after admin login.</p>
+        <Link href="/login" className="btn inline-block mt-4">Go to Login</Link>
+      </div>
+    );
+  if (empty) return <div className="card p-8 text-center text-slate-500">{emptyText || "Nothing here yet."}</div>;
+  return <>{children}</>;
+}
+
+// Run an admin action with a toast, then reload the list.
+export async function adminAction(fn: () => Promise<unknown>, ok: string, reload: () => void) {
+  try {
+    await fn();
+    toast.success(ok);
+    reload();
+  } catch (e) {
+    toast.error((e as Error).message);
+  }
+}
+
+export const fmtDate = (d?: string) => (d ? new Date(d).toLocaleDateString() : "—");

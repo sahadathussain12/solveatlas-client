@@ -5,6 +5,7 @@ import { useLanguage } from "@/lib/i18n";
 import { signOut, useSession } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
+import toast from "react-hot-toast";
 
 export default function Navbar() {
   const { lang, setLang, t } = useLanguage();
@@ -13,6 +14,7 @@ export default function Navbar() {
 
   async function onLogout() {
     await signOut();
+    toast.success("Logged out. See you soon!");
     router.push("/");
     router.refresh();
   }
@@ -58,6 +60,9 @@ export default function Navbar() {
               <span className="hidden md:inline text-slate-700 font-semibold whitespace-nowrap">
                 {session.user.name}
               </span>
+              {(session.user as { role?: string }).role === "admin" && (
+                <Link href="/admin" className="px-1 md:px-3 py-2 text-teal-700 font-bold whitespace-nowrap">Admin</Link>
+              )}
               <button onClick={onLogout} className="px-1 md:px-4 py-2 text-teal-700 font-semibold whitespace-nowrap">
                 Logout
               </button>
