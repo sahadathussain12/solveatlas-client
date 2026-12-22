@@ -118,10 +118,10 @@ export const translations = {
       welcome:
         "Assalamu alaikum! I am the SolveAtlas AI Assistant. Ask me about your problem, posting a problem, giving a solution, login or categories.",
       quick: [
+        "Wi-Fi problem",
+        "Computer is slow",
+        "Make a problem summary",
         "How do I post a problem?",
-        "How do I give a solution?",
-        "Login problem",
-        "What categories are there?",
       ],
       placeholder: "Type a message...",
       typing: "Typing...",
@@ -129,6 +129,7 @@ export const translations = {
       openLabel: "Open AI chat",
       closeLabel: "Close AI chat",
       sendLabel: "Send message",
+      clearLabel: "Clear chat",
     },
   },
 
@@ -236,10 +237,10 @@ export const translations = {
       welcome:
         "আসসালামু আলাইকুম! আমি SolveAtlas AI সহকারী। আপনার সমস্যা, সমস্যা পোস্ট, সমাধান দেওয়া, লগইন বা ক্যাটাগরি নিয়ে জিজ্ঞাসা করুন।",
       quick: [
+        "Wi-Fi সমস্যা",
+        "কম্পিউটার slow",
+        "সমস্যার summary বানাও",
         "সমস্যা পোস্ট করব কীভাবে?",
-        "সমাধান দেব কীভাবে?",
-        "লগইন সমস্যা",
-        "কী কী ক্যাটাগরি আছে?",
       ],
       placeholder: "মেসেজ লিখুন...",
       typing: "লিখছে...",
@@ -247,6 +248,7 @@ export const translations = {
       openLabel: "AI চ্যাট খুলুন",
       closeLabel: "AI চ্যাট বন্ধ করুন",
       sendLabel: "মেসেজ পাঠান",
+      clearLabel: "চ্যাট মুছুন",
     },
   },
 };

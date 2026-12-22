@@ -57,6 +57,7 @@ export const reportContent = (data: ReportInput) => postJson("/api/reports", dat
 
 export interface AiChatReply {
   reply: string;
+  suggestions?: string[];
   source: "ai" | "fallback";
   label: string;
 }
