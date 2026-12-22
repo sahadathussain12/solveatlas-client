@@ -58,7 +58,7 @@ export default async function ProblemDetails({ params }: { params: Promise<{ id:
         </p>
       </div>
 
-      <ProblemActions problemId={problem._id} />
+      <ProblemActions problemId={problem._id} example={!!problem.example} />
 
       <div>
         <h2 className="text-2xl font-extrabold">Solutions ({solutions.length})</h2>
@@ -69,7 +69,7 @@ export default async function ProblemDetails({ params }: { params: Promise<{ id:
         </div>
       </div>
 
-      <SolutionForm problemId={problem._id} />
+      {!problem.example && <SolutionForm problemId={problem._id} />}
     </section>
   );
 }

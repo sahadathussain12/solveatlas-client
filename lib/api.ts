@@ -24,12 +24,15 @@ async function getJson<T>(path: string): Promise<T | null> {
 }
 
 async function postJson<T>(path: string, data: unknown): Promise<T> {
-  const r = await fetch(`${API}${path}`, {
+  let r: Response;
+  try {
+    r = await fetch(`${API}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
     body: JSON.stringify(data),
-  });
+    });
+  } catch { throw new Error("Could not reach the server. Please try again in a moment."); }
   const body = (await r.json().catch(() => ({}))) as { message?: string };
   if (!r.ok) throw new Error(body.message || "Something went wrong. Please login and try again.");
   return body as T;
@@ -50,6 +53,11 @@ export async function getSolutions(problemId?: string): Promise<Solution[]> {
 }
 export const createProblem = (data: CreateProblemInput) => postJson("/api/problems", data);
 export const createSolution = (data: CreateSolutionInput) => postJson("/api/solutions", data);
+export interface CommentItem { _id: string; text: string; authorName?: string; createdAt?: string }
+export async function getComments(problemId: string): Promise<CommentItem[]> {
+  const d = await getJson<{ comments?: CommentItem[] }>(`/api/comments?problemId=${problemId}`);
+  return d?.comments || [];
+}
 export const createComment = (data: CreateCommentInput) => postJson("/api/comments", data);
 export const vote = (data: VoteInput) => postJson("/api/votes", data);
 export const saveSolution = (data: SaveSolutionInput) => postJson("/api/saved-solutions", data);
