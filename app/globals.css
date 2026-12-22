@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* SolveAtlas light theme: white/light background, teal accent, dark text */
+body {
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: Inter, "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.btn {
+  background: #0d9488;
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 12px;
+  padding: 12px 22px;
+  display: inline-block;
+}
+.btn:hover {
+  background: #14b8a6;
+}
+
+.btn2 {
+  background: #ffffff;
+  border: 1px solid #0d9488;
+  color: #0f766e;
+  border-radius: 12px;
+  padding: 12px 22px;
+  display: inline-block;
+  font-weight: 600;
+}
+.btn2:hover {
+  background: #f0fdfa;
+}
+
+.input {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: #0f172a;
+}
+.input:focus {
+  outline: 2px solid #14b8a6;
+}
+
+/* Bangla mode: use a Bangla font first so letters look clean */
+html[lang="bn"] body {
+  font-family: "Hind Siliguri", "Noto Sans Bengali", Inter, system-ui, sans-serif;
+}

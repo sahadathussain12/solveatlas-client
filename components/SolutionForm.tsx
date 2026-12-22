@@ -1,0 +1,40 @@
+"use client";
+import { useState } from "react";
+import { createSolution } from "@/lib/api";
+
+// Submit a solution. If the API/login is not ready yet, the text stays
+// on screen with a clear message instead of pretending it was saved.
+export default function SolutionForm({ problemId }: { problemId: string }) {
+  const [form, setForm] = useState({ description: "", steps: "", estimatedTime: "", estimatedCost: "" });
+  const [msg, setMsg] = useState("");
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm({ ...form, [k]: e.target.value });
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (form.description.trim().length < 10) return setMsg("Please write at least 10 characters.");
+    try {
+      await createSolution({ problemId, ...form });
+      setMsg("✅ Solution posted. Thank you for helping!");
+      setForm({ description: "", steps: "", estimatedTime: "", estimatedCost: "" });
+    } catch (err) {
+      const error = err as Error;
+      setMsg("⚠️ " + error.message);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="card p-5 space-y-3">
+      <h2 className="font-bold text-xl">💡 Give a Solution</h2>
+      <textarea className="input" rows={3} placeholder="Your solution in simple words..." value={form.description} onChange={set("description")} required />
+      <textarea className="input" rows={3} placeholder={"Steps, one per line\n1. ...\n2. ..."} value={form.steps} onChange={set("steps")} />
+      <div className="grid sm:grid-cols-2 gap-3">
+        <input className="input" placeholder="Time needed, e.g. 15 minutes" value={form.estimatedTime} onChange={set("estimatedTime")} />
+        <input className="input" placeholder="Cost, e.g. Free" value={form.estimatedCost} onChange={set("estimatedCost")} />
+      </div>
+      <button className="btn w-full sm:w-auto">Post Solution</button>
+      {msg && <p className="text-sm text-slate-700">{msg}</p>}
+      <p className="text-xs text-slate-400">Login is required to post. The problem owner confirms if it worked.</p>
+    </form>
+  );
+}
