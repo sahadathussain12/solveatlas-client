@@ -11,9 +11,9 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section className="max-w-7xl mx-auto px-4 py-16 md:py-24 text-center">
-        <p className="text-teal-600 font-semibold">{t.hero.tagline}</p>
-        <h1 className="text-4xl md:text-6xl font-extrabold mt-4 leading-tight">
+      <section className="max-w-7xl mx-auto px-4 py-10 sm:py-16 md:py-24 text-center">
+        <p className="text-teal-600 font-semibold text-sm sm:text-base leading-relaxed">{t.hero.tagline}</p>
+        <h1 className="text-[2rem] sm:text-4xl md:text-6xl font-extrabold mt-4 leading-snug md:leading-tight">
           {t.hero.title1}
           <br />
           <span className="text-teal-600">{t.hero.title2}</span>
@@ -23,9 +23,9 @@ export default function Home() {
           <Link className="btn" href="/explore">{t.hero.exploreBtn}</Link>
           <Link className="btn2" href="/problems/new">{t.hero.shareBtn}</Link>
         </div>
-        <div className="max-w-xl mx-auto mt-10 flex gap-2">
-          <input className="input" placeholder={t.hero.searchPlaceholder} />
-          <Link href="/explore" className="btn whitespace-nowrap">{t.hero.searchBtn}</Link>
+        <div className="max-w-xl mx-auto mt-8 sm:mt-10 flex flex-col sm:flex-row gap-2">
+          <input className="input min-w-0" placeholder={t.hero.searchPlaceholder} />
+          <Link href="/explore" className="btn whitespace-nowrap text-center">{t.hero.searchBtn}</Link>
         </div>
       </section>
 

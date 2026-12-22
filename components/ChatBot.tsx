@@ -15,66 +15,71 @@ import { askAiChat } from "@/lib/api";
 
 // Quick questions + welcome message come from lib/i18n.tsx (EN / বাংলা)
 
-// Ready-made answers. The bot checks keywords in the user message.
+
+// Language detect: Bangla script -> bn, Roman Bangla -> roman, else English.
+const ROMAN_BANGLA = ["kivabe","korbo","kori","koro","hobe","ache","nai","keno","diye","theke","chaile","jante","bolo","daw","hoi","hocche","lagbe","parbo","dhonnobad","salam","assalamu","valo","bhalo","ekhon","tarpor","prothome","ami","tumi","amar","tomar","korte","chao","khujcho","jiggasa","bujhi","taka","koto","kothai","somosya","somadhan","post korbo"];
+function detectLang(message: string): "bn" | "roman" | "en" {
+  if (/[\u0980-\u09FF]/.test(message)) return "bn";
+  const text = " " + message.toLowerCase() + " ";
+  if (ROMAN_BANGLA.some((w) => text.includes(" " + w) || text.includes(w + " "))) return "roman";
+  return "en";
+}
+const ANSWERS = {
+  bn: {
+    greeting: "আসসালামু আলাইকুম! আমি আপনাকে সাহায্য করতে পারি। সমস্যা পোস্ট করতে চান, নাকি সমাধান খুঁজছেন?",
+    post: "সমস্যা পোস্ট করতে: প্রথমে লগইন করুন, তারপর উপরে 'সমস্যা শেয়ার করুন' বাটনে ক্লিক করুন। শিরোনাম, বিস্তারিত, ক্যাটাগরি আর দেশ দিয়ে সাবমিট করুন।",
+    solution: "সমাধান দিতে: 'সমস্যা দেখুন' পেজে গিয়ে একটি সমস্যা খুলুন, নিচে সমাধান লেখার বক্স পাবেন। ধাপে ধাপে লিখলে অন্যের বুঝতে সহজ হবে।",
+    login: "লগইন করতে উপরে 'লগইন' বাটনে ক্লিক করুন। অ্যাকাউন্ট না থাকলে রেজিস্টার পেজ থেকে ইমেইল দিয়ে অ্যাকাউন্ট খুলুন, Google দিয়েও লগইন করা যাবে।",
+    category: "ক্যাটাগরি আছে: প্রযুক্তি, শিক্ষা, বাসাবাড়ি, ব্যবসা, দৈনন্দিন জীবন, ভ্রমণ, সফটওয়্যার আর ইন্টারনেট। ক্যাটাগরি পেজে সব দেখা যাবে।",
+    expert: "বিশেষজ্ঞ হলেন বিশ্বস্ত অবদানকারী, যাদের সমাধান অনেক মানুষের কাজে লেগেছে। তাদের প্রোফাইল বিশেষজ্ঞ পেজে পাবেন।",
+    price: "SolveAtlas এখন ফ্রি। সমস্যা পোস্ট আর সমাধান দিতে কোনো টাকা লাগবে না।",
+    thanks: "স্বাগতম! আরো কিছু জানতে চাইলে জিজ্ঞাসা করুন।",
+    fallback: "আমি এখন তৈরি উত্তরের মোডে আছি, তাই সব বুঝি না। সমস্যা পোস্ট, সমাধান, লগইন বা ক্যাটাগরি নিয়ে জিজ্ঞাসা করুন।",
+  },
+  roman: {
+    greeting: "Assalamu alaikum! Ami tomake help korte pari. Problem post korte chao, naki solution khujcho?",
+    post: "Problem post korte: prothome Login koro, tarpor upore 'Share a Problem' button a click koro. Title, details, category ar country diye submit koro.",
+    solution: "Solution dite: Explore page a giye ekta problem kholo, niche solution lekhar box paba. Step by step likhle onner bujhte shohoj hobe.",
+    login: "Login korte upore 'Login' button a click koro. Account na thakle Register page theke email diye account khulo, Google diyeo login kora jabe.",
+    category: "Category ache: Technology, Education, Home, Business, Daily Life, Travel, Software ar Internet. Categories page a sob dekha jabe.",
+    expert: "Expert holo trusted contributor, jader solution onek manush er kaje legeche. Expert der profile Experts page a paba.",
+    price: "SolveAtlas ekhon free. Problem post ar solution deya te kono taka lagbe na.",
+    thanks: "Welcome! Aro kichu jante chaile jiggasa koro.",
+    fallback: "Ami ekhon ready answer mode a achi, tai sob bujhi na. Problem post, solution, login ba category niye jiggasa koro.",
+  },
+  en: {
+    greeting: "Hello! I can help you. Do you want to post a problem, or are you looking for a solution?",
+    post: "To post a problem: log in, click 'Share a Problem' at the top, then fill in the title, details, category and country and submit.",
+    solution: "To give a solution: open a problem from the Explore page and write your step-by-step solution in the box below it.",
+    login: "Click 'Login' at the top. No account yet? Register with email, or use Google login.",
+    category: "Categories: Technology, Education, Home, Business, Daily Life, Travel, Software and Internet. See them all on the Categories page.",
+    expert: "Experts are trusted contributors whose solutions helped many people. You can find their profiles on the Experts page.",
+    price: "SolveAtlas is free to use right now. Posting problems and giving solutions costs nothing.",
+    thanks: "You are welcome! Ask me anything else.",
+    fallback: "I am in ready-answer mode, so I do not understand everything yet. Please ask about posting a problem, solutions, login or categories.",
+  },
+};
+function topicOf(text: string): keyof typeof ANSWERS.en {
+  if (/(login|register|sign up|লগইন|রেজিস্টার)/.test(text)) return "login";
+  if (/(solution|answer|সমাধান|somadhan)/.test(text)) return "solution";
+  if (/(category|categories|ক্যাটাগরি)/.test(text)) return "category";
+  if (/(expert|বিশেষজ্ঞ|এক্সপার্ট)/.test(text)) return "expert";
+  if (/(price|cost|free|টাকা|taka|koto)/.test(text)) return "price";
+  if (/(thank|ধন্যবাদ|dhonnobad)/.test(text)) return "thanks";
+  if (/(post|share|problem|সমস্যা|পোস্ট|somosya)/.test(text)) return "post";
+  if (/(hello|hi|salam|সালাম|আসসালামু)/.test(text)) return "greeting";
+  return "fallback";
+}
+
 function getReply(message: string): string {
-  const text = message.toLowerCase();
-
-  // Greeting
-  if (text.includes("hello") || text.includes("hi") || text.includes("salam") || text.includes("সালাম")) {
-    return "Hello! Ami tomake help korte pari. Problem post korte chao, naki solution khujcho?";
-  }
-
-  // How to post a problem
-  if (
-    !text.includes("login") &&
-    !text.includes("লগইন") &&
-    (text.includes("post") ||
-    text.includes("share") ||
-    text.includes("problem") ||
-    text.includes("সমস্যা") ||
-    text.includes("পোস্ট"))
-  ) {
-    return "Problem post korte: prothome Login koro, tarpor upore 'Share a Problem' button a click koro. Title, details, category ar country diye submit koro. / To post a problem: log in, click 'Share a Problem', then fill in the title, details, category and country.";
-  }
-
-  // How to give a solution
-  if (text.includes("solution") || text.includes("সমাধান") || text.includes("answer")) {
-    return "Solution dite: Explore page a giye ekta problem kholo, niche solution lekhar box paba. Step by step likhle onner bujhte shohoj hobe. / To give a solution: open a problem from the Explore page and write your step-by-step solution below it.";
-  }
-
-  // Login / register help
-  if (
-    text.includes("login") ||
-    text.includes("register") ||
-    text.includes("sign up") ||
-    text.includes("লগইন") ||
-    text.includes("রেজিস্টার")
-  ) {
-    return "Login korte upore 'Login' button a click koro. Account na thakle Register page theke email diye account khulo, Google diyeo login kora jabe. / Click 'Login' at the top. No account yet? Register with email, or use Google login.";
-  }
-
-  // Categories
-  if (text.includes("category") || text.includes("categories") || text.includes("ক্যাটাগরি")) {
-    return "Category ache: Technology, Education, Home, Business, Daily Life, Travel, Software ar Internet. Categories page a sob dekha jabe. / Categories: Technology, Education, Home, Business, Daily Life, Travel, Software and Internet.";
-  }
-
-  // Experts
-  if (text.includes("expert") || text.includes("এক্সপার্ট")) {
-    return "Expert holo trusted contributor, jader solution onek manush er kaje legeche. Expert der profile Experts page a paba. / Experts are trusted contributors whose solutions helped many people.";
-  }
-
-  // Price / free
-  if (text.includes("price") || text.includes("cost") || text.includes("free") || text.includes("টাকা")) {
-    return "SolveAtlas ekhon free. Problem post ar solution deya te kono taka lagbe na. / SolveAtlas is free to use right now.";
-  }
-
-  // Thanks
-  if (text.includes("thank") || text.includes("ধন্যবাদ") || text.includes("dhonnobad")) {
-    return "Welcome! Aro kichu jante chaile jiggasa koro. / You are welcome! Ask me anything else.";
-  }
-
-  // Default answer when the bot does not understand
-  return "Ami ekhono demo, tai sob bujhi na. Problem post, solution, login ba category niye jiggasa koro. / I am a demo assistant. Please ask about posting a problem, solutions, login or categories.";
+  const lang = detectLang(message);
+  return ANSWERS[lang][topicOf(message.toLowerCase())];
+}
+function readyLabel(message: string): string {
+  const lang = detectLang(message);
+  if (lang === "bn") return "তৈরি উত্তর — সার্ভার বন্ধ আছে";
+  if (lang === "roman") return "Ready answer — server off ache";
+  return "Ready answer — server off";
 }
 
 export default function ChatBot() {
@@ -107,7 +112,7 @@ export default function ChatBot() {
       // Server off: use the ready-made answers in this file.
       setMessages((old) => [
         ...old,
-        { from: "bot", text: getReply(cleanText), label: "Ready answer — server off" },
+        { from: "bot", text: getReply(cleanText), label: readyLabel(cleanText) },
       ]);
     } finally {
       setTyping(false);

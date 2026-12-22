@@ -3,10 +3,12 @@
 @tailwind utilities;
 
 /* SolveAtlas light theme: white/light background, teal accent, dark text */
+html, body { overflow-x: hidden; }
 body {
   background: #f8fafc;
   color: #0f172a;
   font-family: Inter, "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+  line-height: 1.6;
 }
 
 .card {
@@ -53,7 +55,18 @@ body {
   outline: 2px solid #14b8a6;
 }
 
-/* Bangla mode: use a Bangla font first so letters look clean */
+/* Bangla mode: clean, not messy — Bangla font first, calmer size/spacing.
+   Bangla letters are taller than English, so headings shrink a little and
+   line-height grows; that stops lines looking crowded (hijibiji). */
 html[lang="bn"] body {
   font-family: "Hind Siliguri", "Noto Sans Bengali", Inter, system-ui, sans-serif;
+  font-size: 15.5px;
+  line-height: 1.85;
+  letter-spacing: 0;
 }
+html[lang="bn"] h1 { font-size: clamp(1.9rem, 8vw, 3.4rem); line-height: 1.4; font-weight: 700; }
+html[lang="bn"] h2 { font-size: clamp(1.45rem, 6vw, 1.8rem); line-height: 1.45; font-weight: 700; }
+html[lang="bn"] h3 { line-height: 1.55; font-weight: 700; }
+html[lang="bn"] p { line-height: 1.9; }
+html[lang="bn"] .btn, html[lang="bn"] .btn2 { line-height: 1.6; padding-top: 10px; padding-bottom: 10px; }
+html[lang="bn"] nav a, html[lang="bn"] nav button { line-height: 1.7; }
