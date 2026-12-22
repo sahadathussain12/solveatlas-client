@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n";
+import Logo from "@/components/Logo";
 
 export default function Footer() {
   const { t } = useLanguage();
@@ -10,7 +11,7 @@ export default function Footer() {
     <footer className="border-t border-slate-200 mt-20">
       <div className="max-w-7xl mx-auto px-4 py-10 flex flex-col md:flex-row justify-between gap-6 text-slate-600">
         <div>
-          <p className="text-slate-900 font-bold text-lg">🌍 SolveAtlas</p>
+          <p className="flex items-center gap-2 text-slate-900 font-bold text-lg"><Logo size={32} /> SolveAtlas</p>
           <p>{t.footer.tagline}</p>
         </div>
         <div className="flex flex-wrap gap-6">

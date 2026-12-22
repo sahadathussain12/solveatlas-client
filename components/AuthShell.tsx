@@ -6,7 +6,8 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { FiCheckCircle, FiGlobe } from "react-icons/fi";
+import { FiCheckCircle } from "react-icons/fi";
+import Logo from "@/components/Logo";
 import { useLanguage } from "@/lib/i18n";
 
 export default function AuthShell({ title, text, children }: { title: string; text: string; children: ReactNode }) {
@@ -21,9 +22,7 @@ export default function AuthShell({ title, text, children }: { title: string; te
           <div className="pointer-events-none absolute -bottom-24 -left-10 h-64 w-64 rounded-full bg-emerald-300/20" />
           <div className="relative">
             <Link href="/" className="inline-flex items-center gap-2 text-lg font-extrabold tracking-tight">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-xl">
-                <FiGlobe />
-              </span>
+<Logo size={40} />
               SolveAtlas
             </Link>
             <h2 className="mt-6 text-3xl font-extrabold leading-tight sm:text-4xl md:mt-12">{t.auth.sideTitle}</h2>

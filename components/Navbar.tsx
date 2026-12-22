@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLanguage } from "@/lib/i18n";
 import { signOut, useSession } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
+import Logo from "@/components/Logo";
 
 export default function Navbar() {
   const { lang, setLang, t } = useLanguage();
@@ -19,8 +20,9 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-white/95 border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
-        <Link href="/" className="text-lg md:text-xl font-extrabold whitespace-nowrap">
-          🌍 Solve<span className="text-teal-600">Atlas</span>
+        <Link href="/" className="flex items-center gap-2 text-lg md:text-xl font-extrabold whitespace-nowrap">
+          <Logo size={36} />
+          <span>Solve<span className="text-teal-600">Atlas</span></span>
         </Link>
 
         <nav className="hidden lg:flex gap-6 text-slate-700">
