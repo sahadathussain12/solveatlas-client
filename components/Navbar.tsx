@@ -2,9 +2,19 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/lib/i18n";
+import { signOut, useSession } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
 
 export default function Navbar() {
   const { lang, setLang, t } = useLanguage();
+  const { data: session } = useSession();
+  const router = useRouter();
+
+  async function onLogout() {
+    await signOut();
+    router.push("/");
+    router.refresh();
+  }
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 border-b border-slate-200">
@@ -41,9 +51,20 @@ export default function Navbar() {
             </button>
           </div>
 
-          <Link href="/login" className="px-1 md:px-4 py-2 text-teal-700 font-semibold whitespace-nowrap">
-            {t.nav.login}
-          </Link>
+          {session?.user ? (
+            <>
+              <span className="hidden md:inline text-slate-700 font-semibold whitespace-nowrap">
+                {session.user.name}
+              </span>
+              <button onClick={onLogout} className="px-1 md:px-4 py-2 text-teal-700 font-semibold whitespace-nowrap">
+                Logout
+              </button>
+            </>
+          ) : (
+            <Link href="/login" className="px-1 md:px-4 py-2 text-teal-700 font-semibold whitespace-nowrap">
+              {t.nav.login}
+            </Link>
+          )}
           <Link href="/problems/new" className="btn !py-2 !px-3 md:!px-4 whitespace-nowrap text-sm md:text-base !hidden md:!inline-block">
             {t.nav.shareProblem}
           </Link>
