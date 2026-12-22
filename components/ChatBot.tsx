@@ -1,14 +1,17 @@
 "use client";
 
-// SolveAtlas AI Assistant (demo)
-// -------------------------------
-// This chatbot uses ready-made answers written below.
-// No API key and no real AI yet — real AI will come in Phase 2.
-// It understands simple English, Roman Bangla and Bangla script.
+// SolveAtlas AI Assistant
+// ------------------------
+// The chatbot asks the server (POST /api/ai/chat). If AI_API_KEY is set
+// in the server .env, a real AI answers. Without a key, the server sends
+// labelled ready-made answers. If the server is off, the ready-made
+// answers below are used so the chat still works.
+// The API key is never in this frontend code.
 
 import { useEffect, useRef, useState } from "react";
 import { FiMessageCircle, FiSend, FiX } from "react-icons/fi";
 import { useLanguage } from "@/lib/i18n";
+import { askAiChat } from "@/lib/api";
 
 // Quick questions + welcome message come from lib/i18n.tsx (EN / বাংলা)
 
@@ -77,7 +80,7 @@ function getReply(message: string): string {
 export default function ChatBot() {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
-  interface ChatMessage { from: "user" | "bot"; text: string; }
+  interface ChatMessage { from: "user" | "bot"; text: string; label?: string; }
   const [messages, setMessages] = useState<ChatMessage[]>([]); // empty = show welcome from dictionary
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
@@ -88,7 +91,7 @@ export default function ChatBot() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, typing, open]);
 
-  function sendMessage(text: string) {
+  async function sendMessage(text: string) {
     const cleanText = text.trim();
     if (!cleanText || typing) return;
 
@@ -96,11 +99,19 @@ export default function ChatBot() {
     setInput("");
     setTyping(true);
 
-    // Small delay so it feels like the bot is typing
-    setTimeout(() => {
-      setMessages((old) => [...old, { from: "bot", text: getReply(cleanText) }]);
+    try {
+      // Server: real AI if AI_API_KEY is set there, ready answer otherwise.
+      const answer = await askAiChat(cleanText);
+      setMessages((old) => [...old, { from: "bot", text: answer.reply, label: answer.label }]);
+    } catch {
+      // Server off: use the ready-made answers in this file.
+      setMessages((old) => [
+        ...old,
+        { from: "bot", text: getReply(cleanText), label: "Ready answer — server off" },
+      ]);
+    } finally {
       setTyping(false);
-    }, 600);
+    }
   }
 
   return (
@@ -145,6 +156,11 @@ export default function ChatBot() {
                   }
                 >
                   {msg.text}
+                  {msg.label && (
+                    <span className="mt-1.5 block text-[11px] font-semibold text-teal-700">
+                      {msg.label}
+                    </span>
+                  )}
                 </div>
               </div>
             ))}

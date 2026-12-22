@@ -113,10 +113,10 @@ export const translations = {
     },
     chat: {
       title: "SolveAtlas AI Assistant",
-      demo: "Demo",
-      subtitle: "AI assistant demo — Bangla + English ready answers",
+      demo: "AI",
+      subtitle: "Bangla + English — AI answer when the key is set, ready answer otherwise",
       welcome:
-        "Assalamu alaikum! I am the SolveAtlas AI Assistant (demo). Ask me about posting a problem, giving a solution, login or categories.",
+        "Assalamu alaikum! I am the SolveAtlas AI Assistant. Ask me about your problem, posting a problem, giving a solution, login or categories.",
       quick: [
         "How do I post a problem?",
         "How do I give a solution?",
@@ -231,10 +231,10 @@ export const translations = {
     },
     chat: {
       title: "SolveAtlas AI সহকারী",
-      demo: "ডেমো",
-      subtitle: "AI সহকারী ডেমো — বাংলা + ইংরেজি তৈরি উত্তর",
+      demo: "AI",
+      subtitle: "বাংলা + ইংরেজি — key থাকলে AI উত্তর, না থাকলে তৈরি উত্তর",
       welcome:
-        "আসসালামু আলাইকুম! আমি SolveAtlas AI সহকারী (ডেমো)। সমস্যা পোস্ট, সমাধান দেওয়া, লগইন বা ক্যাটাগরি নিয়ে জিজ্ঞাসা করুন।",
+        "আসসালামু আলাইকুম! আমি SolveAtlas AI সহকারী। আপনার সমস্যা, সমস্যা পোস্ট, সমাধান দেওয়া, লগইন বা ক্যাটাগরি নিয়ে জিজ্ঞাসা করুন।",
       quick: [
         "সমস্যা পোস্ট করব কীভাবে?",
         "সমাধান দেব কীভাবে?",

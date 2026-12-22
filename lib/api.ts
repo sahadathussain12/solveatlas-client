@@ -54,3 +54,13 @@ export const createComment = (data: CreateCommentInput) => postJson("/api/commen
 export const vote = (data: VoteInput) => postJson("/api/votes", data);
 export const saveSolution = (data: SaveSolutionInput) => postJson("/api/saved-solutions", data);
 export const reportContent = (data: ReportInput) => postJson("/api/reports", data);
+
+export interface AiChatReply {
+  reply: string;
+  source: "ai" | "fallback";
+  label: string;
+}
+// AI chatbot: server answers with real AI when AI_API_KEY is set there,
+// otherwise with labelled ready answers. The key never reaches the browser.
+export const askAiChat = (message: string) =>
+  postJson<AiChatReply>("/api/ai/chat", { message });
