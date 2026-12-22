@@ -1,10 +1,12 @@
+"use client";
 import DashboardShell from "@/components/DashboardShell";
 import EmptyState from "@/components/EmptyState";
-
+import { useLanguage } from "@/lib/i18n";
 export default function Page() {
+  const { t } = useLanguage();
   return (
-    <DashboardShell title="Saved Solutions">
-      <EmptyState title="No saved solutions yet." text="Tap Save on a solution and it will stay here for later." />
+    <DashboardShell title={t.dashboard.saved}>
+      <EmptyState title={t.dashboard.savedEmptyTitle} text={t.dashboard.savedEmptyText} />
     </DashboardShell>
   );
 }

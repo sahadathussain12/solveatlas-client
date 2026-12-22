@@ -1,8 +1,11 @@
+"use client";
+import { use } from "react";
 import EmptyState from "@/components/EmptyState";
-
+import { useLanguage } from "@/lib/i18n";
 // Public profile shell. Real profile data comes from the API after login setup.
-export default async function Profile({ params }: { params: Promise<{ username: string }> }) {
-  const { username } = await params;
+export default function Profile({ params }: { params: Promise<{ username: string }> }) {
+  const { username } = use(params);
+  const { t } = useLanguage();
   return (
     <section className="max-w-4xl mx-auto px-4 py-12">
       <div className="card p-8 text-center">
@@ -10,10 +13,10 @@ export default async function Profile({ params }: { params: Promise<{ username: 
           {username.slice(0, 1).toUpperCase()}
         </div>
         <h1 className="text-3xl font-extrabold mt-4">@{username}</h1>
-        <p className="text-slate-600 mt-2">Problems, solutions and helpful votes will appear here from the database.</p>
+        <p className="text-slate-600 mt-2">{t.profilePage.subtitle}</p>
       </div>
       <div className="mt-6">
-        <EmptyState title="Nothing here yet" text="When this person posts problems or solutions, they will show on this profile." />
+        <EmptyState title={t.profilePage.emptyTitle} text={t.profilePage.emptyText} />
       </div>
     </section>
   );

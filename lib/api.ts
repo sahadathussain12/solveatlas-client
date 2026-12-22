@@ -13,6 +13,24 @@ import type {
 
 const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
+// Server messages are English; show the common ones in Bangla when
+// the user chose বাংলা (choice saved by lib/i18n.tsx).
+const BN_ERRORS: Record<string, string> = {
+  "Could not reach the server. Please try again in a moment.": "সার্ভারে পৌঁছানো যায়নি। একটু পরে আবার চেষ্টা করুন।",
+  "Something went wrong. Please login and try again.": "কিছু ভুল হয়েছে। লগইন করে আবার চেষ্টা করুন।",
+  "Please login first.": "আগে লগইন করুন।",
+  "Admin only.": "শুধু অ্যাডমিনের জন্য।",
+  "Could not load admin data.": "অ্যাডমিন তথ্য লোড করা যায়নি।",
+};
+function localError(message: string): string {
+  try {
+    if (typeof window !== "undefined" && localStorage.getItem("solveatlas-lang") === "bn") {
+      return BN_ERRORS[message] || message;
+    }
+  } catch { /* keep original message */ }
+  return message;
+}
+
 async function getJson<T>(path: string): Promise<T | null> {
   try {
     const r = await fetch(`${API}${path}`, { cache: "no-store" });
@@ -32,9 +50,9 @@ async function postJson<T>(path: string, data: unknown): Promise<T> {
     credentials: "include",
     body: JSON.stringify(data),
     });
-  } catch { throw new Error("Could not reach the server. Please try again in a moment."); }
+  } catch { throw new Error(localError("Could not reach the server. Please try again in a moment.")); }
   const body = (await r.json().catch(() => ({}))) as { message?: string };
-  if (!r.ok) throw new Error(body.message || "Something went wrong. Please login and try again.");
+  if (!r.ok) throw new Error(localError(body.message || "Something went wrong. Please login and try again."));
   return body as T;
 }
 
@@ -85,7 +103,7 @@ async function adminFetch<T>(path: string, options?: RequestInit): Promise<T> {
     headers: { "Content-Type": "application/json", ...(options?.headers || {}) },
   });
   const body = (await r.json().catch(() => ({}))) as { message?: string };
-  if (!r.ok) throw new Error(body.message || (r.status === 401 ? "Please login first." : r.status === 403 ? "Admin only." : "Could not load admin data."));
+  if (!r.ok) throw new Error(localError(body.message || (r.status === 401 ? "Please login first." : r.status === 403 ? "Admin only." : "Could not load admin data.")));
   return body as T;
 }
 export const getAdminStats = () => adminFetch<{ stats: AdminStats; recentUsers: AdminUser[]; recentProblems: Problem[] }>("/api/admin/stats");

@@ -84,3 +84,26 @@ export const exampleSolutions: Solution[] = [
     example: true,
   },
 ];
+
+// Example content in the chosen language (text lives in lib/i18n.tsx).
+import type { Translation } from "./i18n";
+
+export function localizedExampleProblems(t: Translation): Problem[] {
+  return exampleProblems.map((p, i) => ({
+    ...p,
+    title: t.examples.problems[i].title,
+    description: t.examples.problems[i].description,
+    attemptedSolutions: t.examples.problems[i].attempted,
+    country: t.examples.problems[i].country,
+  }));
+}
+
+export function localizedExampleSolutions(t: Translation): Solution[] {
+  return exampleSolutions.map((s, i) => ({
+    ...s,
+    description: t.examples.solutions[i].description,
+    steps: t.examples.solutions[i].steps,
+    estimatedTime: t.examples.solutions[i].time,
+    estimatedCost: t.examples.solutions[i].cost,
+  }));
+}

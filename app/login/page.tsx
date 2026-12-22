@@ -28,7 +28,7 @@ export default function Page() {
       toast.error(error.message || t.auth.loginFailed);
       return;
     }
-    toast.success("Welcome back! Login successful.");
+    toast.success(t.auth.loginSuccess);
     router.push("/dashboard");
     router.refresh();
   }

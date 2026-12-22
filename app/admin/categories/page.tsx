@@ -1,10 +1,12 @@
+"use client";
 import AdminShell from "@/components/AdminShell";
 import EmptyState from "@/components/EmptyState";
-
+import { useLanguage } from "@/lib/i18n";
 export default function Page() {
+  const { t } = useLanguage();
   return (
-    <AdminShell title="Categories">
-      <EmptyState title="Categories are set in code for now." text="Technology, Software, Internet, Education, Home, Business, Daily Life, Travel." />
+    <AdminShell title={t.admin.categories}>
+      <EmptyState title={t.admin.categoriesEmptyTitle} text={t.admin.categoriesEmptyText} />
     </AdminShell>
   );
 }

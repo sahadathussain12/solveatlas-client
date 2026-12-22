@@ -5,6 +5,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
+import { useLanguage } from "@/lib/i18n";
 
 export function useAdminData<T>(load: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
@@ -29,8 +30,9 @@ export function useAdminData<T>(load: () => Promise<T>) {
 export function AdminState({ loading, error, empty, emptyText, children }: {
   loading: boolean; error: string; empty?: boolean; emptyText?: string; children: ReactNode;
 }) {
+  const { t } = useLanguage();
   if (loading) return (
-    <div className="card space-y-3 p-5" role="status" aria-label="Loading">
+    <div className="card space-y-3 p-5" role="status" aria-label={t.admin.loading}>
       {[0, 1, 2, 3].map((i) => <div key={i} className="h-6 animate-pulse rounded-lg bg-slate-200" />)}
     </div>
   );
@@ -39,11 +41,11 @@ export function AdminState({ loading, error, empty, emptyText, children }: {
       <div className="card p-8 text-center">
         <p className="text-4xl">🔐</p>
         <p className="font-bold mt-3">{error}</p>
-        <p className="text-sm text-slate-500 mt-1">Admin data loads only after admin login.</p>
-        <Link href="/login" className="btn inline-block mt-4">Go to Login</Link>
+        <p className="text-sm text-slate-500 mt-1">{t.admin.adminOnlyNote}</p>
+        <Link href="/login" className="btn inline-block mt-4">{t.admin.goToLogin}</Link>
       </div>
     );
-  if (empty) return <div className="card p-8 text-center text-slate-500">{emptyText || "Nothing here yet."}</div>;
+  if (empty) return <div className="card p-8 text-center text-slate-500">{emptyText || t.admin.nothingHere}</div>;
   return <>{children}</>;
 }
 
@@ -58,4 +60,4 @@ export async function adminAction(fn: () => Promise<unknown>, ok: string, reload
   }
 }
 
-export const fmtDate = (d?: string) => (d ? new Date(d).toLocaleDateString() : "—");
+export const fmtDate = (d?: string, lang?: string) => (d ? new Date(d).toLocaleDateString(lang === "bn" ? "bn-BD" : undefined) : "—");

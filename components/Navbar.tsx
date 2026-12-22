@@ -18,7 +18,7 @@ export default function Navbar() {
   async function onLogout() {
     setMenuOpen(false);
     await signOut();
-    toast.success("Logged out. See you soon!");
+    toast.success(t.nav.loggedOut);
     router.push("/");
     router.refresh();
   }
@@ -49,7 +49,7 @@ export default function Navbar() {
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Language toggle: EN / বাংলা — compact so it fits on mobile */}
-          <div className="flex rounded-full border border-slate-300 overflow-hidden text-[13px] sm:text-sm font-semibold shrink-0" aria-label="Language">
+          <div className="flex rounded-full border border-slate-300 overflow-hidden text-[13px] sm:text-sm font-semibold shrink-0" aria-label={t.nav.language}>
             <button
               onClick={() => setLang("en")}
               aria-pressed={lang === "en"}
@@ -74,10 +74,10 @@ export default function Navbar() {
                   {session.user.name}
                 </span>
                 {isAdmin && (
-                  <Link href="/admin" className="px-3 py-2 text-teal-700 font-bold whitespace-nowrap">Admin</Link>
+                  <Link href="/admin" className="px-3 py-2 text-teal-700 font-bold whitespace-nowrap">{t.nav.admin}</Link>
                 )}
                 <button onClick={onLogout} className="px-3 py-2 text-teal-700 font-semibold whitespace-nowrap">
-                  Logout
+                  {t.nav.logout}
                 </button>
               </>
             ) : (
@@ -94,7 +94,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
             aria-expanded={menuOpen}
             className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-teal-50 active:bg-teal-100 shrink-0"
           >
@@ -126,10 +126,10 @@ export default function Navbar() {
             {session?.user ? (
               <>
                 {isAdmin && (
-                  <Link href="/admin" onClick={() => setMenuOpen(false)} className="btn2 text-center w-full">Admin</Link>
+                  <Link href="/admin" onClick={() => setMenuOpen(false)} className="btn2 text-center w-full">{t.nav.admin}</Link>
                 )}
                 <button onClick={onLogout} className="btn2 w-full">
-                  Logout{session.user.name ? ` (${session.user.name})` : ""}
+                  {t.nav.logout}{session.user.name ? ` (${session.user.name})` : ""}
                 </button>
               </>
             ) : (

@@ -29,7 +29,7 @@ export default function Page() {
       toast.error(error.message || t.auth.registerFailed);
       return;
     }
-    toast.success("Account created. Welcome to SolveAtlas!");
+    toast.success(t.auth.registerSuccess);
     router.push("/dashboard");
     router.refresh();
   }

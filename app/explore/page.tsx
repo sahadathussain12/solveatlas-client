@@ -4,13 +4,15 @@ import { useSearchParams } from "next/navigation";
 import ProblemCard from "@/components/ProblemCard";
 import EmptyState from "@/components/EmptyState";
 import { ListSkeleton } from "@/components/Loading";
-import { categories, exampleProblems } from "@/lib/data";
+import { categories, localizedExampleProblems } from "@/lib/data";
+import { useLanguage } from "@/lib/i18n";
 import { getProblems } from "@/lib/api";
 import type { Problem } from "@/lib/types";
 
 // Explore feed: search + category filter + simple sorting.
 // Real problems come from the API; until then example cards are labelled.
 function ExploreInner() {
+  const { t } = useLanguage();
   const [real, setReal] = useState<Problem[]>([]);
   const params = useSearchParams();
   const [search, setSearch] = useState(params.get("q") || "");
@@ -27,7 +29,7 @@ function ExploreInner() {
     const c = params.get("category") || "All";
     setCategory(categories.some((x) => x.name === c) ? c : "All");
   }, [params]);
-  const source = real.length ? real : exampleProblems;
+  const source = real.length ? real : localizedExampleProblems(t);
 
   const list = useMemo(() => {
     let out = source.filter((p) =>
@@ -42,24 +44,24 @@ function ExploreInner() {
 
   return (
     <section className="max-w-7xl mx-auto px-4 py-12">
-      <h1 className="text-4xl font-extrabold">Explore Problems</h1>
-      <p className="text-slate-600 mt-2">Find a problem you can help solve.</p>
+      <h1 className="text-4xl font-extrabold">{t.explorePage.title}</h1>
+      <p className="text-slate-600 mt-2">{t.explorePage.subtitle}</p>
 
       <div className="grid sm:grid-cols-[1fr_auto_auto] gap-2 mt-6">
-        <input className="input" placeholder="Search problems... e.g. Wi-Fi" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input className="input" placeholder={t.explorePage.searchPlaceholder} value={search} onChange={(e) => setSearch(e.target.value)} />
         <select className="input sm:w-48" value={category} onChange={(e) => setCategory(e.target.value)}>
-          <option>All</option>
-          {categories.map((c) => <option key={c.name}>{c.name}</option>)}
+          <option value="All">{t.explorePage.all}</option>
+          {categories.map((c, i) => <option key={c.name} value={c.name}>{t.categoriesList[i].name}</option>)}
         </select>
         <select className="input sm:w-48" value={sort} onChange={(e) => setSort(e.target.value)}>
-          <option value="latest">Latest</option>
-          <option value="trending">Trending</option>
-          <option value="unanswered">Unanswered</option>
-          <option value="helpful">Most Helpful</option>
+          <option value="latest">{t.explorePage.latest}</option>
+          <option value="trending">{t.explorePage.trending}</option>
+          <option value="unanswered">{t.explorePage.unanswered}</option>
+          <option value="helpful">{t.explorePage.mostHelpful}</option>
         </select>
       </div>
 
-      {!loading && !real.length && <p className="text-slate-500 text-sm mt-4">Showing example cards until real problems are posted.</p>}
+      {!loading && !real.length && <p className="text-slate-500 text-sm mt-4">{t.explorePage.exampleNote}</p>}
 
       {loading ? (
         <div className="mt-6"><ListSkeleton /></div>
@@ -68,7 +70,7 @@ function ExploreInner() {
           {list.map((p, i) => <ProblemCard key={p._id || i} p={p} />)}
         </div>
       ) : (
-        <div className="mt-6"><EmptyState title="No problems found" text="Try another search word or category." /></div>
+        <div className="mt-6"><EmptyState title={t.explorePage.noTitle} text={t.explorePage.noText} /></div>
       )}
     </section>
   );

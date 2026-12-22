@@ -1,10 +1,12 @@
+"use client";
 import AdminShell from "@/components/AdminShell";
 import EmptyState from "@/components/EmptyState";
-
+import { useLanguage } from "@/lib/i18n";
 export default function Page() {
+  const { t } = useLanguage();
   return (
-    <AdminShell title="Analytics">
-      <EmptyState title="No analytics yet." text="Real usage numbers will appear here after launch. No fake statistics." />
+    <AdminShell title={t.admin.analytics}>
+      <EmptyState title={t.admin.analyticsEmptyTitle} text={t.admin.analyticsEmptyText} />
     </AdminShell>
   );
 }

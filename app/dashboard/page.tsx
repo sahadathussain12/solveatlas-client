@@ -1,21 +1,29 @@
+"use client";
 import Link from "next/link";
 import DashboardShell from "@/components/DashboardShell";
-
+import { useLanguage } from "@/lib/i18n";
 export default function Dashboard() {
+  const { t } = useLanguage();
+  const cards: [string, string][] = [
+    [t.dashboard.myProblems, "/dashboard/my-problems"],
+    [t.dashboard.mySolutions, "/dashboard/my-solutions"],
+    [t.dashboard.saved, "/dashboard/saved"],
+    [t.dashboard.notifications, "/dashboard/notifications"],
+  ];
   return (
-    <DashboardShell title="Overview">
-      <p className="text-slate-600">Your real counts will come from the database after login. No fake numbers.</p>
+    <DashboardShell title={t.dashboard.overview}>
+      <p className="text-slate-600">{t.dashboard.overviewText}</p>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-        {[["My Problems", "/dashboard/my-problems"], ["My Solutions", "/dashboard/my-solutions"], ["Saved Solutions", "/dashboard/saved"], ["Notifications", "/dashboard/notifications"]].map(([x, href]) => (
-          <Link key={x} href={href} className="card p-6 hover:border-teal-400">
+        {cards.map(([x, href]) => (
+          <Link key={href} href={href} className="card p-6 hover:border-teal-400">
             <p className="text-slate-600 text-sm">{x}</p>
             <p className="text-3xl font-extrabold mt-2">—</p>
           </Link>
         ))}
       </div>
       <div className="flex flex-wrap gap-3 mt-8">
-        <Link className="btn" href="/problems/new">Share a Problem</Link>
-        <Link className="btn2" href="/explore">Explore</Link>
+        <Link className="btn" href="/problems/new">{t.dashboard.shareBtn}</Link>
+        <Link className="btn2" href="/explore">{t.dashboard.exploreBtn}</Link>
       </div>
     </DashboardShell>
   );

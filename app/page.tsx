@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { exampleProblems } from "@/lib/data";
+import { localizedExampleProblems } from "@/lib/data";
 import CategoryGrid from "@/components/CategoryGrid";
 import { useLanguage } from "@/lib/i18n";
 import ProblemCard from "@/components/ProblemCard";
@@ -57,7 +57,7 @@ export default function Home() {
         <h2 className="text-3xl font-bold">{t.sections.trending}</h2>
         <p className="text-slate-500 text-sm mt-1">{t.sections.trendingNote}</p>
         <div className="grid md:grid-cols-3 gap-4 mt-6">
-          {exampleProblems.map((p) => (
+          {localizedExampleProblems(t).map((p) => (
             <ProblemCard key={p.title} p={p} />
           ))}
         </div>
