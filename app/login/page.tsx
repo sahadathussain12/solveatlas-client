@@ -1,11 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "@/lib/auth-client";
+import { useLanguage } from "@/lib/i18n";
+import AuthShell from "@/components/AuthShell";
+import { ErrorBox, GoogleButton, PasswordField, SubmitButton, TextField } from "@/components/AuthFormParts";
 
 export default function Page() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -18,7 +23,7 @@ export default function Page() {
     const { error } = await signIn.email({ email, password });
     setLoading(false);
     if (error) {
-      setError(error.message || "Login failed. Check email and password.");
+      setError(error.message || t.auth.loginFailed);
       return;
     }
     router.push("/dashboard");
@@ -34,25 +39,21 @@ export default function Page() {
   }
 
   return (
-    <section className="max-w-md mx-auto px-4 py-16">
-      <div className="card p-8">
-        <h1 className="text-3xl font-extrabold">Welcome back</h1>
-        <p className="text-slate-600 mt-2">Email/password and Google login with Better Auth.</p>
-        <form className="space-y-4 mt-6" onSubmit={onSubmit}>
-          <input className="input" type="email" placeholder="Email" required
-            value={email} onChange={(e) => setEmail(e.target.value)} />
-          <input className="input" type="password" placeholder="Password" required
-            value={password} onChange={(e) => setPassword(e.target.value)} />
-          {error && <p className="text-red-600 text-sm">{error}</p>}
-          <button className="btn w-full" disabled={loading}>
-            {loading ? "Logging in..." : "Login"}
-          </button>
-        </form>
-        <button className="btn2 w-full mt-3" onClick={onGoogle}>Continue with Google</button>
-        <p className="text-slate-600 text-sm mt-4">
-          No account? <a className="text-teal-600" href="/register">Register</a>
-        </p>
-      </div>
-    </section>
+    <AuthShell title={t.auth.loginTitle} text={t.auth.loginText}>
+      <form className="mt-7 space-y-4" onSubmit={onSubmit}>
+        <TextField label={t.auth.email} type="email" placeholder={t.auth.emailPlaceholder}
+          value={email} onChange={setEmail} autoComplete="email" icon="mail" />
+        <PasswordField label={t.auth.password} placeholder={t.auth.passwordPlaceholder}
+          value={password} onChange={setPassword} autoComplete="current-password"
+          rightLink={<Link href="/forgot-password" className="text-sm font-semibold text-teal-600 hover:text-teal-500">{t.auth.forgot}</Link>} />
+        <ErrorBox message={error} />
+        <SubmitButton loading={loading}>{loading ? t.auth.loggingIn : t.auth.loginBtn}</SubmitButton>
+        <GoogleButton onClick={onGoogle} />
+      </form>
+      <p className="mt-6 text-center text-sm text-slate-600">
+        {t.auth.noAccount}{" "}
+        <Link href="/register" className="font-bold text-teal-600 hover:text-teal-500">{t.auth.registerLink}</Link>
+      </p>
+    </AuthShell>
   );
 }
